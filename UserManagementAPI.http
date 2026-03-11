@@ -1,0 +1,242 @@
+@UserManagementAPI_HostAddress = http://localhost:5133
+@Token = your-secure-api-key-here
+
+### GET all users (paginated)
+GET {{UserManagementAPI_HostAddress}}/users?page=1&pageSize=10
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### GET all users (filter by department)
+GET {{UserManagementAPI_HostAddress}}/users?department=HR
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### GET all users (search by name/email)
+GET {{UserManagementAPI_HostAddress}}/users?search=jane
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### GET all users (combined: filter + search + pagination)
+GET {{UserManagementAPI_HostAddress}}/users?department=IT&search=smith&page=1&pageSize=5
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### GET user by ID
+GET {{UserManagementAPI_HostAddress}}/users/1
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### POST create a new user
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "department": "HR",
+  "jobTitle": "Manager"
+}
+
+### POST create a second user
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "john.smith@example.com",
+  "department": "IT",
+  "jobTitle": "Developer"
+}
+
+### PUT update user by ID
+PUT {{UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "email": "jane.smith@example.com",
+  "department": "IT",
+  "jobTitle": "Director"
+}
+
+### DELETE user by ID
+DELETE {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{Token}}
+
+### VALIDATION: POST with empty names (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+
+{
+  "firstName": "",
+  "lastName": "",
+  "email": "test@example.com"
+}
+
+### VALIDATION: POST with invalid email (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "not-an-email"
+}
+
+### VALIDATION: POST with whitespace-only fields (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+{
+  "firstName": "   ",
+  "lastName": "   ",
+  "email": "   "
+}
+
+###################################################################
+# EDGE CASE TESTS
+###################################################################
+
+### EDGE: GET user with non-existent ID (expect 404)
+GET {{UserManagementAPI_HostAddress}}/users/9999
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET user with negative ID (expect 400)
+GET {{UserManagementAPI_HostAddress}}/users/-1
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET user with zero ID (expect 400)
+GET {{UserManagementAPI_HostAddress}}/users/0
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET user with string ID (expect 400 — "ID must be a positive integer.")
+GET {{UserManagementAPI_HostAddress}}/users/abc
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: PUT non-existent user (expect 404)
+PUT {{UserManagementAPI_HostAddress}}/users/9999
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+{
+  "firstName": "Ghost",
+  "lastName": "User",
+  "email": "ghost@example.com"
+}
+
+### EDGE: PUT with negative ID (expect 400)
+PUT {{UserManagementAPI_HostAddress}}/users/-5
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+{
+  "firstName": "Bad",
+  "lastName": "Id",
+  "email": "bad@example.com"
+}
+
+### EDGE: PUT with invalid email (expect 400)
+PUT {{UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "not-valid"
+}
+
+### EDGE: DELETE non-existent user (expect 404)
+DELETE {{UserManagementAPI_HostAddress}}/users/9999
+Authorization: Bearer {{Token}}
+
+### EDGE: DELETE with negative ID (expect 400)
+DELETE {{UserManagementAPI_HostAddress}}/users/-1
+Authorization: Bearer {{Token}}
+
+### EDGE: DELETE same user twice (expect 404 on second)
+DELETE {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{Token}}
+
+### EDGE: POST with missing required fields (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+
+{
+  "department": "HR"
+}
+
+### EDGE: POST with empty body (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+
+{}
+
+### EDGE: POST with extra long name (expect 400 — exceeds StringLength 100)
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+Authorization: Bearer {{Token}}
+
+{
+  "firstName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "lastName": "Doe",
+  "email": "long@example.com"
+}
+
+### EDGE: GET users with zero page size (expect default page size)
+GET {{UserManagementAPI_HostAddress}}/users?page=1&pageSize=0
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET users with negative page (expect default page 1)
+GET {{UserManagementAPI_HostAddress}}/users?page=-1
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET users with very large page number (expect empty data)
+GET {{UserManagementAPI_HostAddress}}/users?page=99999
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET users with pageSize exceeding max (expect capped at 100)
+GET {{UserManagementAPI_HostAddress}}/users?pageSize=500
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET users search with no matches (expect empty data)
+GET {{UserManagementAPI_HostAddress}}/users?search=zzzznonexistent
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+### EDGE: GET users filter with non-existent department (expect empty data)
+GET {{UserManagementAPI_HostAddress}}/users?department=NonExistent
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+###################################################################
+# AUTHENTICATION TESTS
+###################################################################
+
+### AUTH: Request without Authorization header (expect 401)
+GET {{UserManagementAPI_HostAddress}}/users
+Accept: application/json
+
+### AUTH: Request with invalid token (expect 401)
+GET {{UserManagementAPI_HostAddress}}/users
+Accept: application/json
+Authorization: Bearer invalid-token-here
+
+### AUTH: Request with wrong format (expect 401)
+GET {{UserManagementAPI_HostAddress}}/users
+Accept: application/json
+Authorization: Basic some-credentials
